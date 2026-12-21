@@ -1,0 +1,400 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "path": "/dev/loop0",
+         "size": 15618048,
+         "type": "loop",
+         "fstype": "squashfs",
+         "label": null,
+         "model": null,
+         "vendor": null,
+         "tran": null,
+         "rm": false,
+         "hotplug": false,
+         "mountpoints": [
+             "/snap/canonical-livepatch/428"
+         ],
+         "fsused": 15728640,
+         "fsavail": 0,
+         "pkname": null,
+         "pttype": null
+      },{
+         "name": "loop1",
+         "path": "/dev/loop1",
+         "size": 77639680,
+         "type": "loop",
+         "fstype": "squashfs",
+         "label": null,
+         "model": null,
+         "vendor": null,
+         "tran": null,
+         "rm": false,
+         "hotplug": false,
+         "mountpoints": [
+             "/snap/core22/3177"
+         ],
+         "fsused": 77725696,
+         "fsavail": 0,
+         "pkname": null,
+         "pttype": null
+      },{
+         "name": "loop2",
+         "path": "/dev/loop2",
+         "size": 34091008,
+         "type": "loop",
+         "fstype": "squashfs",
+         "label": null,
+         "model": null,
+         "vendor": null,
+         "tran": null,
+         "rm": false,
+         "hotplug": false,
+         "mountpoints": [
+             "/snap/snapd/28332"
+         ],
+         "fsused": 34209792,
+         "fsavail": 0,
+         "pkname": null,
+         "pttype": null
+      },{
+         "name": "sda",
+         "path": "/dev/sda",
+         "size": 15804137472,
+         "type": "disk",
+         "fstype": null,
+         "label": null,
+         "model": "Transcend 16GB",
+         "vendor": "JetFlash",
+         "tran": "usb",
+         "rm": true,
+         "hotplug": true,
+         "mountpoints": [
+             null
+         ],
+         "fsused": null,
+         "fsavail": null,
+         "pkname": null,
+         "pttype": null,
+         "children": [
+            {
+               "name": "sda1",
+               "path": "/dev/sda1",
+               "size": 6109091840,
+               "type": "part",
+               "fstype": "iso9660",
+               "label": "Ubuntu 24.04 LTS amd64",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sda",
+               "pttype": "gpt"
+            },{
+               "name": "sda2",
+               "path": "/dev/sda2",
+               "size": 5191680,
+               "type": "part",
+               "fstype": "vfat",
+               "label": "ESP",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sda",
+               "pttype": "gpt"
+            },{
+               "name": "sda3",
+               "path": "/dev/sda3",
+               "size": 307200,
+               "type": "part",
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sda",
+               "pttype": "gpt"
+            },{
+               "name": "sda4",
+               "path": "/dev/sda4",
+               "size": 9687793664,
+               "type": "part",
+               "fstype": "ext4",
+               "label": "writable",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   "/mnt/usb"
+               ],
+               "fsused": 3133440,
+               "fsavail": 8926330880,
+               "pkname": "sda",
+               "pttype": "gpt"
+            }
+         ]
+      },{
+         "name": "sdb",
+         "path": "/dev/sdb",
+         "size": 61530439680,
+         "type": "disk",
+         "fstype": "iso9660",
+         "label": "Ubuntu-Server 24.04.5 LTS amd64",
+         "model": "SanDisk 3.2Gen1",
+         "vendor": " USB    ",
+         "tran": "usb",
+         "rm": true,
+         "hotplug": true,
+         "mountpoints": [
+             null
+         ],
+         "fsused": null,
+         "fsavail": null,
+         "pkname": null,
+         "pttype": "gpt",
+         "children": [
+            {
+               "name": "sdb1",
+               "path": "/dev/sdb1",
+               "size": 4074911744,
+               "type": "part",
+               "fstype": "iso9660",
+               "label": "Ubuntu-Server 24.04.5 LTS amd64",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sdb",
+               "pttype": "gpt"
+            },{
+               "name": "sdb2",
+               "path": "/dev/sdb2",
+               "size": 5201920,
+               "type": "part",
+               "fstype": "vfat",
+               "label": "ESP",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sdb",
+               "pttype": "gpt"
+            },{
+               "name": "sdb3",
+               "path": "/dev/sdb3",
+               "size": 307200,
+               "type": "part",
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "sdb",
+               "pttype": "gpt"
+            },{
+               "name": "sdb4",
+               "path": "/dev/sdb4",
+               "size": 57448333312,
+               "type": "part",
+               "fstype": "ext4",
+               "label": "writable",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   "/mnt/sdb"
+               ],
+               "fsused": 2109440,
+               "fsavail": 53332209664,
+               "pkname": "sdb",
+               "pttype": "gpt"
+            }
+         ]
+      },{
+         "name": "sdc",
+         "path": "/dev/sdc",
+         "size": 61505273856,
+         "type": "disk",
+         "fstype": null,
+         "label": null,
+         "model": "Ultra USB 3.0",
+         "vendor": "SanDisk ",
+         "tran": "usb",
+         "rm": true,
+         "hotplug": true,
+         "mountpoints": [
+             null
+         ],
+         "fsused": null,
+         "fsavail": null,
+         "pkname": null,
+         "pttype": "dos",
+         "children": [
+            {
+               "name": "sdc1",
+               "path": "/dev/sdc1",
+               "size": 61504225280,
+               "type": "part",
+               "fstype": "vfat",
+               "label": "DATA",
+               "model": null,
+               "vendor": null,
+               "tran": null,
+               "rm": true,
+               "hotplug": true,
+               "mountpoints": [
+                   "/mnt/usb"
+               ],
+               "fsused": 6672351232,
+               "fsavail": 54816833536,
+               "pkname": "sdc",
+               "pttype": "dos"
+            }
+         ]
+      },{
+         "name": "nvme0n1",
+         "path": "/dev/nvme0n1",
+         "size": 1000204886016,
+         "type": "disk",
+         "fstype": null,
+         "label": null,
+         "model": "CT1000T500SSD8",
+         "vendor": null,
+         "tran": "nvme",
+         "rm": false,
+         "hotplug": false,
+         "mountpoints": [
+             null
+         ],
+         "fsused": null,
+         "fsavail": null,
+         "pkname": null,
+         "pttype": "gpt",
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "path": "/dev/nvme0n1p1",
+               "size": 1127219200,
+               "type": "part",
+               "fstype": "vfat",
+               "label": null,
+               "model": null,
+               "vendor": null,
+               "tran": "nvme",
+               "rm": false,
+               "hotplug": false,
+               "mountpoints": [
+                   "/boot/efi"
+               ],
+               "fsused": 6438912,
+               "fsavail": 1118560256,
+               "pkname": "nvme0n1",
+               "pttype": "gpt"
+            },{
+               "name": "nvme0n1p2",
+               "path": "/dev/nvme0n1p2",
+               "size": 2147483648,
+               "type": "part",
+               "fstype": "ext4",
+               "label": null,
+               "model": null,
+               "vendor": null,
+               "tran": "nvme",
+               "rm": false,
+               "hotplug": false,
+               "mountpoints": [
+                   "/boot"
+               ],
+               "fsused": 119402496,
+               "fsavail": 1796820992,
+               "pkname": "nvme0n1",
+               "pttype": "gpt"
+            },{
+               "name": "nvme0n1p3",
+               "path": "/dev/nvme0n1p3",
+               "size": 996927340544,
+               "type": "part",
+               "fstype": "LVM2_member",
+               "label": null,
+               "model": null,
+               "vendor": null,
+               "tran": "nvme",
+               "rm": false,
+               "hotplug": false,
+               "mountpoints": [
+                   null
+               ],
+               "fsused": null,
+               "fsavail": null,
+               "pkname": "nvme0n1",
+               "pttype": "gpt",
+               "children": [
+                  {
+                     "name": "ubuntu--vg-ubuntu--lv",
+                     "path": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+                     "size": 996923146240,
+                     "type": "lvm",
+                     "fstype": "ext4",
+                     "label": null,
+                     "model": null,
+                     "vendor": null,
+                     "tran": null,
+                     "rm": false,
+                     "hotplug": false,
+                     "mountpoints": [
+                         "/"
+                     ],
+                     "fsused": 86684667904,
+                     "fsavail": 843574431744,
+                     "pkname": "nvme0n1p3",
+                     "pttype": null
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

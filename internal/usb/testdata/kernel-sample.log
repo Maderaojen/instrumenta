@@ -1,0 +1,116 @@
+usb 3-2: new high-speed USB device number 2 using xhci_hcd
+usb 3-2: New USB device found, idVendor=05e3, idProduct=0610, bcdDevice= 6.63
+usb 3-2: Product: USB2.1 Hub
+usb 3-2: Manufacturer: GenesysLogic
+usb 4-2: new SuperSpeed USB device number 2 using xhci_hcd
+usb 4-2: New USB device found, idVendor=05e3, idProduct=0626, bcdDevice= 6.63
+usb 4-2: Product: USB3.1 Hub
+usb 4-2: Manufacturer: GenesysLogic
+usb 4-2.3: new SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: New USB device found, idVendor=8564, idProduct=1000, bcdDevice=10.75
+usb 4-2.3: Product: Mass Storage Device
+usb 4-2.3: Manufacturer: JetFlash
+sd 0:0:0:0: [sda] 30867456 512-byte logical blocks: (15.8 GB/14.7 GiB)
+sd 0:0:0:0: [sda] Write Protect is off
+sd 0:0:0:0: [sda] Mode Sense: 23 00 00 00
+sd 0:0:0:0: [sda] Write cache: disabled, read cache: disabled, doesn't support DPO or FUA
+ sda: sda1 sda2 sda3 sda4
+sd 0:0:0:0: [sda] Attached SCSI removable disk
+usb 3-2.2: new high-speed USB device number 3 using xhci_hcd
+usb 3-2.2: New USB device found, idVendor=0718, idProduct=0639, bcdDevice= 1.00
+usb 3-2.2: Product: USB DISK 30X            
+usb 3-2.2: Manufacturer:                         
+sd 1:0:0:0: [sdb] 15646720 512-byte logical blocks: (8.01 GB/7.46 GiB)
+sd 1:0:0:0: [sdb] Write Protect is off
+sd 1:0:0:0: [sdb] Mode Sense: 23 00 00 00
+sd 1:0:0:0: [sdb] No Caching mode page found
+sd 1:0:0:0: [sdb] Assuming drive cache: write through
+sd 1:0:0:0: [sdb] Attached SCSI removable disk
+sd 1:0:0:0: [sdb] tag#0 FAILED Result: hostbyte=DID_OK driverbyte=DRIVER_OK cmd_age=0s
+sd 1:0:0:0: [sdb] tag#0 Sense Key : Not Ready [current] 
+sd 1:0:0:0: [sdb] tag#0 Add. Sense: Medium not present
+sd 1:0:0:0: [sdb] tag#0 CDB: Read(10) 28 00 00 ee bf f0 00 00 08 00
+I/O error, dev sdb, sector 15646704 op 0x0:(READ) flags 0x880700 phys_seg 1 prio class 2
+sd 1:0:0:0: [sdb] tag#0 FAILED Result: hostbyte=DID_OK driverbyte=DRIVER_OK cmd_age=0s
+sd 1:0:0:0: [sdb] tag#0 Sense Key : Not Ready [current] 
+sd 1:0:0:0: [sdb] tag#0 Add. Sense: Medium not present
+sd 1:0:0:0: [sdb] tag#0 CDB: Read(10) 28 00 00 ee bf f0 00 00 08 00
+I/O error, dev sdb, sector 15646704 op 0x0:(READ) flags 0x800000 phys_seg 1 prio class 2
+Buffer I/O error on dev sdb, logical block 1955838, async page read
+sdb: detected capacity change from 15646720 to 0
+usb 3-2.2: USB disconnect, device number 3
+usb 3-2.4: new high-speed USB device number 4 using xhci_hcd
+usb 3-2.4: New USB device found, idVendor=13fe, idProduct=1d00, bcdDevice= 1.10
+usb 3-2.4: Product: USB DISK 30X            
+usb 3-2.4: Manufacturer:                         
+sd 1:0:0:0: [sdb] 15646720 512-byte logical blocks: (8.01 GB/7.46 GiB)
+sd 1:0:0:0: [sdb] Write Protect is off
+sd 1:0:0:0: [sdb] Mode Sense: 23 00 00 00
+sd 1:0:0:0: [sdb] No Caching mode page found
+sd 1:0:0:0: [sdb] Assuming drive cache: write through
+sd 1:0:0:0: [sdb] Attached SCSI removable disk
+sd 1:0:0:0: [sdb] tag#0 FAILED Result: hostbyte=DID_OK driverbyte=DRIVER_OK cmd_age=0s
+sd 1:0:0:0: [sdb] tag#0 Sense Key : Not Ready [current] 
+sd 1:0:0:0: [sdb] tag#0 Add. Sense: Medium not present
+sd 1:0:0:0: [sdb] tag#0 CDB: Read(10) 28 00 00 ee bf f0 00 00 08 00
+I/O error, dev sdb, sector 15646704 op 0x0:(READ) flags 0x880700 phys_seg 1 prio class 2
+sd 1:0:0:0: [sdb] tag#0 FAILED Result: hostbyte=DID_OK driverbyte=DRIVER_OK cmd_age=0s
+sd 1:0:0:0: [sdb] tag#0 Sense Key : Not Ready [current] 
+sd 1:0:0:0: [sdb] tag#0 Add. Sense: Medium not present
+sd 1:0:0:0: [sdb] tag#0 CDB: Read(10) 28 00 00 ee bf f0 00 00 08 00
+I/O error, dev sdb, sector 15646704 op 0x0:(READ) flags 0x800000 phys_seg 1 prio class 2
+Buffer I/O error on dev sdb, logical block 1955838, async page read
+sdb: detected capacity change from 15646720 to 0
+usb 3-2.4: USB disconnect, device number 4
+usb 4-1: new SuperSpeed USB device number 4 using xhci_hcd
+usb 4-1: New USB device found, idVendor=0781, idProduct=55a9, bcdDevice= 1.00
+usb 4-1: Product:  SanDisk 3.2Gen1
+usb 4-1: Manufacturer:  USB
+sd 1:0:0:0: [sdb] 120176640 512-byte logical blocks: (61.5 GB/57.3 GiB)
+sd 1:0:0:0: [sdb] Write Protect is off
+sd 1:0:0:0: [sdb] Mode Sense: 43 00 00 00
+sd 1:0:0:0: [sdb] Write cache: disabled, read cache: enabled, doesn't support DPO or FUA
+ sdb: sdb1 sdb2 sdb3 sdb4
+sd 1:0:0:0: [sdb] Attached SCSI removable disk
+usb 3-2.4: new high-speed USB device number 5 using xhci_hcd
+usb 3-2.4: New USB device found, idVendor=0781, idProduct=5595, bcdDevice= 1.00
+usb 3-2.4: Product: Ultra USB 3.0
+usb 3-2.4: Manufacturer: SanDisk
+sd 2:0:0:0: [sdc] 120127488 512-byte logical blocks: (61.5 GB/57.3 GiB)
+sd 2:0:0:0: [sdc] Write Protect is off
+sd 2:0:0:0: [sdc] Mode Sense: 43 00 00 00
+sd 2:0:0:0: [sdc] Write cache: disabled, read cache: enabled, doesn't support DPO or FUA
+ sdc: sdc1
+sd 2:0:0:0: [sdc] Attached SCSI removable disk
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+sd 0:0:0:0: [sda] tag#0 FAILED Result: hostbyte=DID_TIME_OUT driverbyte=DRIVER_OK cmd_age=30s
+sd 0:0:0:0: [sda] tag#0 CDB: Read(10) 28 00 01 87 48 00 00 08 00 00
+I/O error, dev sda, sector 25643008 op 0x0:(READ) flags 0x80700 phys_seg 16 prio class 2
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+sd 0:0:0:0: [sda] tag#0 FAILED Result: hostbyte=DID_TIME_OUT driverbyte=DRIVER_OK cmd_age=30s
+sd 0:0:0:0: [sda] tag#0 CDB: Read(10) 28 00 01 87 50 00 00 08 00 00
+I/O error, dev sda, sector 25645056 op 0x0:(READ) flags 0x84700 phys_seg 16 prio class 2
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+sd 0:0:0:0: [sda] tag#0 FAILED Result: hostbyte=DID_TIME_OUT driverbyte=DRIVER_OK cmd_age=30s
+sd 0:0:0:0: [sda] tag#0 CDB: Read(10) 28 00 01 87 58 00 00 08 00 00
+I/O error, dev sda, sector 25647104 op 0x0:(READ) flags 0x80700 phys_seg 16 prio class 2
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+usb 4-2.3: reset SuperSpeed USB device number 3 using xhci_hcd
+sd 0:0:0:0: [sda] tag#0 FAILED Result: hostbyte=DID_ABORT driverbyte=DRIVER_OK cmd_age=87s
+sd 0:0:0:0: [sda] tag#0 CDB: Read(10) 28 00 01 87 40 00 00 08 00 00
+I/O error, dev sda, sector 25640960 op 0x0:(READ) flags 0x804000 phys_seg 256 prio class 2
+Buffer I/O error on dev sda, logical block 3205120, async page read
+Buffer I/O error on dev sda, logical block 3205121, async page read
+Buffer I/O error on dev sda, logical block 3205122, async page read
+Buffer I/O error on dev sda, logical block 3205123, async page read
+Buffer I/O error on dev sda, logical block 3205124, async page read
+Buffer I/O error on dev sda, logical block 3205125, async page read
+Buffer I/O error on dev sda, logical block 3205126, async page read
+Buffer I/O error on dev sda, logical block 3205127, async page read
+Buffer I/O error on dev sda, logical block 3205128, async page read
+Buffer I/O error on dev sda, logical block 3205129, async page read
+I/O error, dev sda, sector 25643008 op 0x0:(READ) flags 0x800000 phys_seg 256 prio class 2
