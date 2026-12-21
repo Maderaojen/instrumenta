@@ -116,3 +116,7 @@ go run ./cmd/instrumenta --dry-run usb
 放什麼、不放什麼，見 [docs/scope.md](docs/scope.md)。
 
 預覽功能的架構見 [docs/preview.md](docs/preview.md)。
+
+## 授權
+
+MIT，見 [LICENSE](LICENSE)。
