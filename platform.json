@@ -1,0 +1,30 @@
+{
+  "format": "platform-project/1",
+  "id": "instrumenta",
+  "branch": "main",
+  "test": {
+    "go": {
+      "runs_with": [
+        "go"
+      ],
+      "needs": [
+        "linux"
+      ],
+      "needs_why": {
+        "linux": "instrumenta only supports Linux: the USB tools read /sys, lsblk and udisks"
+      },
+      "env": {
+        "go": "1.26"
+      },
+      "tiers": [
+        "pr"
+      ],
+      "run": "go vet ./... && go test ./...",
+      "retry_safe": true
+    }
+  },
+  "fleet": {
+    "repo": "github:Maderaojen/instrumenta",
+    "name": "instrumenta"
+  }
+}
