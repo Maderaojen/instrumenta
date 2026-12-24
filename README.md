@@ -123,6 +123,15 @@ go run ./cmd/instrumenta --dry-run usb
 
 看檔案的部分（瀏覽、預覽、圖片）和共用的配色、清單在獨立的套件 [specula](https://github.com/Maderaojen/specula)，架構與怎麼新增格式見它的 [docs/design.md](https://github.com/Maderaojen/specula/blob/main/docs/design.md)。
 
+## 同一位作者的其他工具
+
+- [Tessera Janus](https://github.com/Maderaojen/tessera-janus)：在同一台電腦上同時使用多個 Claude Code、
+  Codex 或 Copilot CLI 帳號。
+- [Tessera Hestia](https://github.com/Maderaojen/tessera-hestia)：用手機操作電腦終端機裡的 AI 工具。
+- [Foruli](https://github.com/Maderaojen/foruli)：將終端機裡的資料夾分組，不會搬動它們。
+- [specula](https://github.com/Maderaojen/specula)：在終端機裡看檔案，包括文字、圖片、
+  PDF、Office 文件和壓縮檔。
+
 ## 授權
 
 MIT，見 [LICENSE](LICENSE)。
