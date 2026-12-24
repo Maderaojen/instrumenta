@@ -138,6 +138,8 @@ type winJob struct {
 }
 
 type backupJob struct {
+	part     usb.Partition
+	when     time.Time
 	src, dst string
 	bytes    int64
 	files    int64
@@ -964,24 +966,49 @@ func (m *Model) capacityConfirm(d usb.Disk) tea.Cmd {
 // --- backup ------------------------------------------------------------------
 
 func (m *Model) backupConfirm(p usb.Partition, src string) tea.Cmd {
-	dst := usb.BackupDir(m.home, p.Label, time.Now())
 	body := []string{
 		partLine(p),
 		"",
-		"從 " + src,
-		"複製到 " + ui.Heading.Render(dst),
-		"",
 		ui.Faint.Render("會略過 Mac 留下的 ._*、.Spotlight-V100、.Trashes；讀不到的檔案會列出來，不會中斷。"),
 	}
-	if free, ok := freeSpace(m.home); ok && p.Usage && p.FSUsed > free {
-		body = append(body, ui.Bad.Render("家目錄只剩 "+usb.HumanSize(free)+"，放不下 "+usb.HumanSize(p.FSUsed)))
-	} else if ok {
-		body = append(body, ui.Faint.Render("家目錄可用 "+usb.HumanSize(free)))
-	}
-	m.conf = confirm{title: "備份 " + p.Path, body: body, backup: &backupJob{src: src, dst: dst}}
-	m.conf.typed = textinput.New()
+	m.conf = confirm{title: "備份 " + p.Path, body: body, backup: &backupJob{part: p, when: time.Now(), src: src}}
+	in := textinput.New()
+	in.Prompt = ""
+	in.SetValue(usb.ShortDir(m.home, usb.BackupPlace(m.home)))
+	in.CursorEnd()
+	in.Focus()
+	m.conf.typed = in
 	m.scr = scrConfirm
-	return nil
+	return textinput.Blink
+}
+
+// backupPlace is the folder in the box; empty means the documents folder.
+func (m *Model) backupPlace() string {
+	if v := strings.TrimSpace(m.conf.typed.Value()); v != "" {
+		return usb.ExpandDir(m.home, v)
+	}
+	return usb.DocumentsDir(m.home)
+}
+
+// takeBackupPlace settles where the backup goes and remembers it.
+func (m *Model) takeBackupPlace() bool {
+	job, place := m.conf.backup, m.backupPlace()
+	if err := usb.CheckBackupPlace(job.src, place); err != nil {
+		m.conf.err = err.Error()
+		return false
+	}
+	job.dst = usb.BackupDir(place, job.part.Label, job.when)
+	if m.dry {
+		return true
+	}
+	if err := os.MkdirAll(job.dst, 0o755); err != nil {
+		m.conf.err = "無法在這個位置建立資料夾：" + err.Error()
+		return false
+	}
+	// Failing to remember is no reason not to back up: the place is shown
+	// again before the next one.
+	_ = usb.RememberBackupPlace(m.home, place)
+	return true
 }
 
 // --- confirm & run -------------------------------------------------------------
@@ -1016,6 +1043,11 @@ func (m *Model) keyConfirm(k tea.KeyMsg) tea.Cmd {
 			j.unattend = !j.unattend
 			return m.windowsConfirm(j)
 		}
+		if m.conf.backup != nil {
+			m.conf.typed.SetValue(usb.CompleteDir(m.home, m.conf.typed.Value()))
+			m.conf.typed.CursorEnd()
+			m.conf.err = ""
+		}
 		return nil
 	case "ctrl+o":
 		if j := m.conf.win; j != nil {
@@ -1042,9 +1074,12 @@ func (m *Model) keyConfirm(k tea.KeyMsg) tea.Cmd {
 			m.conf.err = "請輸入裝置名稱「" + m.selName + "」來確認"
 			return nil
 		}
+		if m.conf.backup != nil && !m.takeBackupPlace() {
+			return nil
+		}
 		return m.proceed()
 	}
-	if m.conf.danger {
+	if m.conf.danger || m.conf.backup != nil {
 		var cmd tea.Cmd
 		m.conf.typed, cmd = m.conf.typed.Update(k)
 		m.conf.err = ""

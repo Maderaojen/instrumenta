@@ -11,13 +11,13 @@ import (
 	"time"
 )
 
-// BackupDir is where backups go, one folder per run.
-func BackupDir(home, label string, now time.Time) string {
+// BackupDir is where one backup goes: a folder of its own in place.
+func BackupDir(place, label string, now time.Time) string {
 	name := sanitize(label)
 	if name == "" {
 		name = "usb"
 	}
-	return filepath.Join(home, "instrumenta-backups", name+"-"+now.Format("20060102-150405"))
+	return filepath.Join(place, name+"-"+now.Format("20060102-150405"))
 }
 
 // BackupProgress is reported while copying.

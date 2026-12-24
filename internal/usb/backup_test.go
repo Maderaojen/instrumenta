@@ -62,10 +62,10 @@ func TestBackup(t *testing.T) {
 
 func TestBackupDir(t *testing.T) {
 	now := time.Date(2026, 12, 21, 7, 30, 0, 0, time.Local)
-	if got := BackupDir("/home/user", "DATA", now); got != "/home/user/instrumenta-backups/DATA-20261221-073000" {
+	if got := BackupDir("/home/user/Documents", "DATA", now); got != "/home/user/Documents/DATA-20261221-073000" {
 		t.Errorf("got %s", got)
 	}
-	if got := BackupDir("/home/user", "", now); got != "/home/user/instrumenta-backups/usb-20261221-073000" {
+	if got := BackupDir("/home/user/Documents", "", now); got != "/home/user/Documents/usb-20261221-073000" {
 		t.Errorf("got %s", got)
 	}
 }

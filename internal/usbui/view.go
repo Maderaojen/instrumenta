@@ -46,7 +46,7 @@ func actionsFor(d usb.Disk) []actionItem {
 		{act: actMount, key: "m", name: "掛載", desc: "掛到 /media/" + usb.CurrentUser().Name + "/<名稱>", disabled: first(noFS, cond(!anyUnmounted, "都已掛載"))},
 		// Unmounting an offline drive is what lets it be pulled out cleanly.
 		{act: actUnmount, key: "u", name: "卸載", desc: "卸載所有分割區", disabled: first(cond(d.Dead(), dead), cond(!anyMounted, "沒有掛載中的分割區"))},
-		{act: actBackup, key: "b", name: "備份到電腦", desc: "複製內容到 ~/instrumenta-backups/", disabled: noFS},
+		{act: actBackup, key: "b", name: "備份到電腦", desc: "複製內容到這台電腦，可以選位置", disabled: noFS},
 		{act: actHealth, key: "c", name: "健康檢查", desc: "錯誤紀錄、連線速度，可整支讀取測試"},
 		{act: actCapacity, key: "t", name: "真實容量測試", desc: "檢查是不是假容量的山寨碟（f3probe）", disabled: first(dead, roWhy)},
 		{act: actFormat, key: "w", name: "清除並格式化", desc: "exFAT／FAT32／NTFS／ext4，可整支寫零", disabled: first(dead, roWhy), danger: true},
@@ -530,11 +530,16 @@ func (m *Model) viewConfirm() string {
 		b.WriteString("\n" + ui.Warning.Render("缺少："+strings.Join(names, "、")) + "\n")
 		b.WriteString(installButton(pkgs) + "  " + ui.Faint.Render("按 i 或用滑鼠點") + "\n")
 	}
+	if c.backup != nil {
+		b.WriteString("\n" + m.viewBackupPlace())
+	}
 	if c.err != "" {
 		b.WriteString("\n" + ui.Bad.Render(c.err) + "\n")
 	}
 	switch {
-	case len(c.steps) == 0 && c.backup == nil:
+	case c.backup != nil:
+		b.WriteString(ui.Help("enter", "開始備份", "tab", "補完路徑", "esc", "取消"))
+	case len(c.steps) == 0:
 		b.WriteString(ui.Help("esc", "返回"))
 	case c.danger:
 		b.WriteString("\n輸入裝置名稱 " + ui.Bad.Render(m.selName) + " 確認：" + c.typed.View() + "\n")
@@ -543,6 +548,25 @@ func (m *Model) viewConfirm() string {
 		b.WriteString(ui.Help("enter", "開始", "esc", "取消"))
 	}
 	return b.String()
+}
+
+// viewBackupPlace is the box for the folder, and what follows from it.
+func (m *Model) viewBackupPlace() string {
+	job, place := m.conf.backup, m.backupPlace()
+	in := m.conf.typed
+	in.Width = max(min(m.w-2, 100)-10, 10)
+	s := "存到  " + in.View() + "\n"
+	s += ui.Faint.Render("      備份會放在 "+usb.ShortDir(m.home, usb.BackupDir(place, job.part.Label, job.when))) + "\n"
+	at := usb.ExistingDir(place)
+	if at != place {
+		s += ui.Faint.Render("      資料夾還不存在，會自動建立") + "\n"
+	}
+	if free, ok := freeSpace(at); ok && job.part.Usage && job.part.FSUsed > free {
+		s += ui.Bad.Render("      這裡只剩 "+usb.HumanSize(free)+"，放不下 "+usb.HumanSize(job.part.FSUsed)) + "\n"
+	} else if ok {
+		s += ui.Faint.Render("      這裡可用 "+usb.HumanSize(free)) + "\n"
+	}
+	return s
 }
 
 func (m *Model) viewRun() string {
