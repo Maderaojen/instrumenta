@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/Maderaojen/instrumenta/internal/sys"
+	"github.com/Maderaojen/specula/deps"
 )
 
 // User is who the drive is mounted for and formatted for.
@@ -399,7 +400,7 @@ func Required(steps []sys.Step) map[string]string {
 	}
 	missing := map[string]string{}
 	for _, s := range steps {
-		if !sys.Have(s.Args[0]) {
+		if !deps.Have(s.Args[0]) {
 			missing[s.Args[0]] = pkgs[s.Args[0]]
 		}
 	}

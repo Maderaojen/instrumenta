@@ -7,9 +7,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Maderaojen/instrumenta/internal/browseui"
 	"github.com/Maderaojen/instrumenta/internal/sys"
+	"github.com/Maderaojen/instrumenta/internal/tui"
 	"github.com/Maderaojen/instrumenta/internal/usb"
+	"github.com/Maderaojen/specula/browse"
 )
 
 type stepStatus int
@@ -117,7 +118,7 @@ func (m *Model) openBrowser(root string, p usb.Partition) tea.Cmd {
 	if p.Label != "" {
 		title += " " + p.Label
 	}
-	m.bw = browseui.New(root, title, m.dry, m.w, m.h)
+	m.bw = browse.New(root, title, tui.Viewing(m.dry), m.w, m.h)
 	m.scr = scrBrowse
 	return nil
 }
