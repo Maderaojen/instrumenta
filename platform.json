@@ -2,6 +2,37 @@
   "format": "platform-project/1",
   "id": "instrumenta",
   "branch": "main",
+  "build": {
+    "instrumenta": {
+      "runs_with": [
+        "go",
+        "shell"
+      ],
+      "env": {
+        "go": "1.26.12"
+      },
+      "needs": [],
+      "run": "GOOS=linux GOARCH=amd64 scripts/build.sh .release/bin/instrumenta",
+      "outputs": [
+        ".release/bin"
+      ],
+      "timeout": 600,
+      "retry_safe": true
+    }
+  },
+  "run": {
+    "instrumenta": {
+      "kind": "command",
+      "from": "instrumenta",
+      "path": ".release/bin/instrumenta"
+    }
+  },
+  "health": {
+    "instrumenta": {
+      "command": "instrumenta/.release/bin/instrumenta --version >/dev/null",
+      "seconds": 30
+    }
+  },
   "test": {
     "go": {
       "runs_with": [
@@ -14,7 +45,7 @@
         "linux": "instrumenta only supports Linux: the USB tools read /sys, lsblk and udisks"
       },
       "env": {
-        "go": "1.26"
+        "go": "1.26.12"
       },
       "tiers": [
         "pr"

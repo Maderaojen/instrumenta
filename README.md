@@ -3,7 +3,7 @@
 互動式主機工具集。一個執行檔，用子指令選工具，全螢幕介面、方向鍵操作。只支援 Linux。
 
 ```sh
-./install.sh            # 編譯並安裝到 ~/.local/bin/instrumenta；沒有 Go 會自動下載到 ~/.local/go
+./install.sh            # 編譯並安裝到 ~/.local/bin/instrumenta；沒有 Go 會自動下載到 ~/.cache/instrumenta/go
 ./install.sh --check    # 只檢查：Go、執行檔、系統套件、PATH
 
 instrumenta             # 主選單
@@ -13,7 +13,16 @@ instrumenta --dry-run usb   # 需要 sudo 的操作只顯示指令，不執行
 instrumenta doctor      # 列出缺少的系統程式與安裝指令
 ```
 
-Go 只有編譯時需要。編譯出來的執行檔不依賴 Go，複製到同架構的 Linux 就能跑。
+Go 只有編譯時需要，裝好之後 `~/.cache/instrumenta/go` 可以刪。編譯出來的執行檔不依賴 Go，複製到同架構的 Linux 就能跑。
+
+### 兩種安裝方式
+
+| 情況 | 怎麼裝、怎麼更新 |
+|---|---|
+| 自己的電腦（一般使用） | clone 這個 repo，跑 `./install.sh`；更新時 `git pull` 再跑一次 |
+| 維護者的主機 | 部署工具照 [platform.json](platform.json) 建置 `main`，裝在 `~/.local/opt/instrumenta/`，`~/.local/bin/instrumenta` 是連過去的連結。不要在這種主機跑 `./install.sh`；跑了也會停下，不會蓋掉那個連結 |
+
+一台主機只用一種。
 
 ## 工具
 
@@ -97,6 +106,7 @@ go run ./cmd/instrumenta --dry-run usb
 
 | 位置 | 內容 |
 |---|---|
+| `scripts/build.sh` | 編譯；`install.sh` 和 `platform.json` 都用它 |
 | `cmd/instrumenta/` | 入口、主選單、`doctor` |
 | `internal/tui/` | 各工具共用：配色、中文對齊、分頁清單、進度條 |
 | `internal/sys/` | 執行指令、sudo、串流 `dd` 進度、dry-run |

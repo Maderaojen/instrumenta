@@ -6,13 +6,14 @@
 #   ./install.sh --no-deps  build and install; do not offer apt-get
 #
 # Go is only needed to build. When no Go new enough is found, the official
-# release is downloaded into ~/.local/go (no sudo, checksum verified).
-# Re-running is safe.
+# release is downloaded into ~/.cache/instrumenta/go (no sudo, checksum
+# verified); it is safe to delete afterwards. Re-running is safe.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bindir="${INSTRUMENTA_BINDIR:-$HOME/.local/bin}"
-godir="${INSTRUMENTA_GODIR:-$HOME/.local/go}"
+cached_go="${XDG_CACHE_HOME:-$HOME/.cache}/instrumenta/go"
+godir="${INSTRUMENTA_GODIR:-$cached_go}"
 check=0
 deps=1
 for arg in "$@"; do
@@ -48,7 +49,8 @@ go_version() { "$1" env GOVERSION 2>/dev/null | sed 's/^go//'; }
 
 find_go() {
   local g v
-  for g in "$(command -v go 2>/dev/null || true)" "$godir/bin/go" /usr/local/go/bin/go; do
+  for g in "$(command -v go 2>/dev/null || true)" "$godir/bin/go" "$HOME/.local/go/bin/go" /usr/local/go/bin/go; do
+    # ~/.local/go: where earlier versions of this script put it
     [ -n "$g" ] && [ -x "$g" ] || continue
     v="$(go_version "$g")"
     if [ -n "$v" ] && version_ge "$v" "$need"; then
@@ -60,7 +62,9 @@ find_go() {
 }
 
 install_go() {
-  [ -e "$godir" ] && die "$godir exists but holds no Go >= $need; move it away and re-run"
+  if [ -e "$godir" ] && [ "$godir" != "$cached_go" ]; then
+    die "$godir exists but holds no Go >= $need; move it away and re-run"
+  fi
   command -v curl >/dev/null || die "curl is needed to download Go"
   local meta ver file sum
   say "Downloading Go (no Go >= $need found)…"
@@ -80,6 +84,8 @@ install_go() {
   printf '%s  %s\n' "$sum" "$go_tmp/$file" | sha256sum -c --quiet - || die "checksum mismatch for $file; not installed"
   mkdir -p "$(dirname "$godir")"
   tar -C "$go_tmp" -xzf "$go_tmp/$file"
+  # Only this script's own cache can still be there (checked above): too old.
+  if [ -e "$godir" ]; then chmod -R u+w "$godir" && rm -rf "$godir"; fi
   mv "$go_tmp/go" "$godir"
   say "Installed $ver in $godir (checksum $sum verified)"
 }
@@ -97,15 +103,19 @@ if [ "$check" = 1 ]; then
   exit "$status"
 fi
 
+# A link was put there by something else that manages instrumenta (a
+# deployment tool, a package manager): replacing it would break its updates.
+if [ -L "$bindir/instrumenta" ]; then
+  die "$bindir/instrumenta is a link to $(readlink "$bindir/instrumenta"), so something else installs instrumenta here; update it there, or set INSTRUMENTA_BINDIR to install elsewhere"
+fi
+
 go_bin="$(find_go)" || { install_go; go_bin="$godir/bin/go"; }
 say "Building with Go $(go_version "$go_bin")…"
 
-version="$(git -C "$repo" describe --tags --always --dirty 2>/dev/null || echo dev)"
 tmp_bin="$(mktemp)"
-(cd "$repo" && CGO_ENABLED=0 "$go_bin" build -trimpath -ldflags "-s -w -X main.version=$version" -o "$tmp_bin" ./cmd/instrumenta)
+GO="$go_bin" "$repo/scripts/build.sh" "$tmp_bin"
 mkdir -p "$bindir"
 # Replace atomically: a running instrumenta keeps its old file.
-chmod 755 "$tmp_bin"
 mv -f "$tmp_bin" "$bindir/instrumenta"
 say "Installed $("$bindir/instrumenta" --version) → $bindir/instrumenta"
 
