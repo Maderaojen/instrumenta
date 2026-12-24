@@ -100,15 +100,6 @@ func TestExpect(t *testing.T) {
 	}
 }
 
-func TestResolveFindsSbin(t *testing.T) {
-	if p := Resolve("sh"); !strings.HasPrefix(p, "/") {
-		t.Errorf("Resolve(sh) = %s", p)
-	}
-	if Have("definitely-not-a-program-xyz") {
-		t.Error("Have found a missing program")
-	}
-}
-
 func TestParseProgress(t *testing.T) {
 	cases := []struct {
 		line  string

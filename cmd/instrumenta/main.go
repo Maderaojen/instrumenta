@@ -16,10 +16,12 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Maderaojen/instrumenta/internal/browseui"
-	"github.com/Maderaojen/instrumenta/internal/sys"
 	"github.com/Maderaojen/instrumenta/internal/tui"
 	"github.com/Maderaojen/instrumenta/internal/usbui"
+	"github.com/Maderaojen/specula/browse"
+	"github.com/Maderaojen/specula/deps"
+	"github.com/Maderaojen/specula/locale"
+	"github.com/Maderaojen/specula/ui"
 )
 
 // version is set at build time: -ldflags "-X main.version=…".
@@ -34,8 +36,8 @@ var tools = []tui.Tool{
 // directory; `instrumenta view` starts there.
 var startDir = "."
 
-// deps are the system programs the tools call, with their Ubuntu package.
-var deps = []struct{ prog, pkg, why string }{
+// programs are the system programs the tools call, with their Ubuntu package.
+var programs = []struct{ prog, pkg, why string }{
 	{"lsblk", "util-linux", "偵測磁碟"},
 	{"sudo", "sudo", "取得管理員權限"},
 	{"mount", "mount", "掛載"},
@@ -55,6 +57,7 @@ var deps = []struct{ prog, pkg, why string }{
 }
 
 func main() {
+	locale.Use(locale.TraditionalChinese)
 	// Started from inside a mounted drive, the program would itself keep the
 	// drive busy and make unmounting fail. Work from the home directory.
 	if wd, err := os.Getwd(); err == nil {
@@ -134,8 +137,8 @@ func run(m tea.Model) {
 // installs them. It returns 1 when something is missing.
 func doctor(quiet bool) int {
 	pkgs := map[string]bool{}
-	for _, d := range deps {
-		ok := sys.Have(d.prog)
+	for _, d := range programs {
+		ok := deps.Have(d.prog)
 		if !ok {
 			pkgs[d.pkg] = true
 		}
@@ -166,12 +169,12 @@ func doctor(quiet bool) int {
 // viewer is the file-preview tool: the browser, turned into a tool that
 // leaves with tui.BackMsg.
 type viewer struct {
-	bw   *browseui.Model
+	bw   *browse.Model
 	open string // a file to open at once
 }
 
 func newViewer(dir, file string, dry bool) tea.Model {
-	bw := browseui.New(dir, dir, dry, 80, 24)
+	bw := browse.New(dir, dir, tui.Viewing(dry), 80, 24)
 	if file != "" {
 		bw.Select(file)
 	}
@@ -190,7 +193,7 @@ type openNow struct{}
 
 func (v *viewer) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg.(type) {
-	case browseui.CloseMsg:
+	case browse.CloseMsg:
 		return v, tui.Back
 	case openNow:
 		return v, v.bw.OpenSelected()
@@ -216,13 +219,13 @@ func (d direct) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 type menu struct {
 	dry   bool
-	list  tui.List
+	list  ui.List
 	child tea.Model
 	w, h  int
 }
 
 func newMenu(dry bool) *menu {
-	return &menu{dry: dry, list: tui.List{N: len(tools), Height: len(tools)}}
+	return &menu{dry: dry, list: ui.List{N: len(tools), Height: len(tools)}}
 }
 
 func (m *menu) Init() tea.Cmd {
@@ -277,16 +280,16 @@ func (m *menu) View() string {
 		return m.child.View()
 	}
 	var b strings.Builder
-	b.WriteString(tui.Title.Render("instrumenta "+version) + "\n\n")
+	b.WriteString(ui.Title.Render("instrumenta "+version) + "\n\n")
 	for i, t := range tools {
 		cursor := "  "
-		name := tui.Fit(t.Name, 14)
+		name := ui.Fit(t.Name, 14)
 		if i == m.list.Cursor {
-			cursor = tui.Key.Render("▸ ")
-			name = tui.Selected.Render(name)
+			cursor = ui.Key.Render("▸ ")
+			name = ui.Selected.Render(name)
 		}
-		b.WriteString(cursor + name + " " + tui.Faint.Render(t.Desc) + "\n")
+		b.WriteString(cursor + name + " " + ui.Faint.Render(t.Desc) + "\n")
 	}
-	b.WriteString("\n" + tui.Help("↑↓", "選擇", "enter", "開啟", "q", "離開"))
+	b.WriteString("\n" + ui.Help("↑↓", "選擇", "enter", "開啟", "q", "離開"))
 	return b.String()
 }

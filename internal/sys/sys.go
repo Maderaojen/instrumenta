@@ -14,12 +14,13 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/Maderaojen/specula/deps"
 )
 
 // Step is one command of a plan.
@@ -76,7 +77,7 @@ func (s Step) Command(ctx context.Context) *exec.Cmd {
 	if s.Sudo {
 		argv = append([]string{"sudo", "-n", "--"}, argv...)
 	}
-	cmd := exec.CommandContext(ctx, Resolve(argv[0]), argv[1:]...)
+	cmd := exec.CommandContext(ctx, deps.Resolve(argv[0]), argv[1:]...)
 	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
 	if s.Stdin != "" {
 		cmd.Stdin = strings.NewReader(s.Stdin)
@@ -87,7 +88,7 @@ func (s Step) Command(ctx context.Context) *exec.Cmd {
 
 // Output runs a read-only command and returns its stdout.
 func Output(name string, args ...string) (string, error) {
-	cmd := exec.Command(Resolve(name), args...)
+	cmd := exec.Command(deps.Resolve(name), args...)
 	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -100,30 +101,6 @@ func Output(name string, args ...string) (string, error) {
 	}
 	return string(out), nil
 }
-
-// sbinDirs are searched when a program is not on PATH: on some hosts the
-// user's PATH leaves out the sbin directories that hold mkfs and friends.
-var sbinDirs = []string{"/usr/local/sbin", "/usr/sbin", "/sbin"}
-
-// Resolve returns the full path of a program, or the name unchanged.
-func Resolve(name string) string {
-	if strings.ContainsRune(name, '/') {
-		return name
-	}
-	if p, err := exec.LookPath(name); err == nil {
-		return p
-	}
-	for _, d := range sbinDirs {
-		p := filepath.Join(d, name)
-		if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0 {
-			return p
-		}
-	}
-	return name
-}
-
-// Have reports whether a program can be found.
-func Have(name string) bool { return Resolve(name) != name || strings.ContainsRune(name, '/') }
 
 // SudoCached reports whether sudo can run without asking for a password now.
 func SudoCached() bool {
@@ -309,26 +286,4 @@ func ParseDDBytes(line string) (int64, bool) {
 		return 0, false
 	}
 	return n, true
-}
-
-// installScript runs apt-get in the real terminal and waits for Enter, so
-// the user can read the result before the screen comes back.
-const installScript = `printf '\n[instrumenta] 安裝 %s\n\n' "$*"
-if sudo -p '[instrumenta] 安裝套件需要管理員權限，請輸入 %p 的密碼：' apt-get install -y "$@"; then
-  rc=0; printf '\n✓ 安裝完成。'
-else
-  rc=$?; printf '\n✗ 安裝失敗（代碼 %s）。' "$rc"
-fi
-printf '按 Enter 回到 instrumenta…'
-read -r _
-exit "$rc"`
-
-// CanInstall reports whether packages can be installed with apt-get.
-func CanInstall() bool { return Have("apt-get") }
-
-// InstallCmd installs packages with apt-get. Run it with tea.ExecProcess:
-// it uses the real terminal for the sudo password and apt's output, then
-// waits for Enter.
-func InstallCmd(pkgs []string) *exec.Cmd {
-	return exec.Command("bash", append([]string{"-c", installScript, "instrumenta-install"}, pkgs...)...)
 }

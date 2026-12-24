@@ -108,14 +108,10 @@ go run ./cmd/instrumenta --dry-run usb
 |---|---|
 | `scripts/build.sh` | 編譯；`install.sh` 和 `platform.json` 都用它 |
 | `cmd/instrumenta/` | 入口、主選單、`doctor` |
-| `internal/tui/` | 各工具共用：配色、中文對齊、分頁清單、進度條 |
+| `internal/tui/` | 主選單的項目、工具怎麼交還畫面、交給 specula 的設定 |
 | `internal/sys/` | 執行指令、sudo、串流 `dd` 進度、dry-run |
 | `internal/usb/` | 偵測（lsblk、sysfs、核心紀錄）與各操作的計畫，沒有介面，可單獨測試 |
 | `internal/usbui/` | USB 工具的畫面 |
-| `internal/preview/` | 把檔案轉成可以顯示的內容（文字行、圖片、資訊），每種格式一個 Previewer，沒有介面 |
-| `internal/termimg/` | 把圖片轉成終端機的跳脫序列（iTerm2／kitty／色塊），沒有介面 |
-| `internal/previewui/` | 文字檢視器與圖片檢視器 |
-| `internal/browseui/` | 檔案瀏覽器，`usb` 和 `view` 共用 |
 | `internal/udf/` | 不掛載、不需 root 就能讀 UDF 映像檔（Windows ISO 的檔案系統）；`udftest` 在測試裡產生小映像 |
 | `internal/winiso/` | 辨識 Windows 安裝 ISO、讀 `install.wim` 的版本資訊、產生 `autounattend.xml` |
 
@@ -125,7 +121,7 @@ go run ./cmd/instrumenta --dry-run usb
 
 放什麼、不放什麼，見 [docs/scope.md](docs/scope.md)。
 
-預覽功能的架構見 [docs/preview.md](docs/preview.md)。
+看檔案的部分（瀏覽、預覽、圖片）和共用的配色、清單在獨立的套件 [specula](https://github.com/Maderaojen/specula)，架構與怎麼新增格式見它的 [docs/design.md](https://github.com/Maderaojen/specula/blob/main/docs/design.md)。
 
 ## 授權
 

@@ -17,13 +17,15 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Maderaojen/instrumenta/internal/browseui"
-	"github.com/Maderaojen/instrumenta/internal/preview"
-	"github.com/Maderaojen/instrumenta/internal/previewui"
 	"github.com/Maderaojen/instrumenta/internal/sys"
 	"github.com/Maderaojen/instrumenta/internal/tui"
 	"github.com/Maderaojen/instrumenta/internal/usb"
 	"github.com/Maderaojen/instrumenta/internal/winiso"
+	"github.com/Maderaojen/specula/browse"
+	"github.com/Maderaojen/specula/deps"
+	"github.com/Maderaojen/specula/preview"
+	"github.com/Maderaojen/specula/ui"
+	"github.com/Maderaojen/specula/view"
 )
 
 type screen int
@@ -76,22 +78,22 @@ type Model struct {
 	disks    []usb.Disk
 	scanErr  error
 	scanned  time.Time
-	list     tui.List
+	list     ui.List
 	selName  string
 	scr      screen
 	flash    string
 	flashBad bool
 
 	acts    []actionItem
-	actList tui.List
+	actList ui.List
 	pending action
 
 	parts    []usb.Partition
-	partList tui.List
+	partList ui.List
 	part     usb.Partition
 
-	bw    *browseui.Model  // the file browser, while scr == scrBrowse
-	pager *previewui.Model // a text pager over the current screen, e.g. autounattend.xml
+	bw    *browse.Model // the file browser, while scr == scrBrowse
+	pager *view.Model   // a text pager over the current screen, e.g. autounattend.xml
 
 	fsIdx   int
 	zero    bool
@@ -146,7 +148,7 @@ func New(dryRun bool) tea.Model {
 	home, _ := os.UserHomeDir()
 	sp := spinner.New()
 	sp.Spinner = spinner.Dot
-	sp.Style = tui.Heading
+	sp.Style = ui.Heading
 	return &Model{dry: dryRun, user: usb.CurrentUser(), home: home, spin: sp, w: 100, h: 30}
 }
 
@@ -251,7 +253,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.pager != nil {
 		switch msg := msg.(type) {
 		case tickMsg, scanMsg, spinner.TickMsg:
-		case previewui.CloseMsg:
+		case view.CloseMsg:
 			m.pager = nil
 			return m, nil
 		default:
@@ -266,7 +268,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.scr == scrBrowse && m.bw != nil {
 		switch msg := msg.(type) {
 		case tickMsg, scanMsg:
-		case browseui.CloseMsg:
+		case browse.CloseMsg:
 			m.scr, m.bw = scrList, nil
 			return m, scan
 		default:
@@ -374,7 +376,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.MouseMsg:
 		// The install button is the only thing that takes clicks.
-		if tui.Clicked(msg, m.btnY) {
+		if ui.Clicked(msg, m.btnY) {
 			return m, m.pressInstall()
 		}
 		return m, nil
@@ -473,7 +475,7 @@ func (m *Model) keyList(key string) tea.Cmd {
 	}
 	if key == "enter" || key == "right" || key == "l" {
 		m.acts = actionsFor(d)
-		m.actList = tui.List{N: len(m.acts)}
+		m.actList = ui.List{N: len(m.acts)}
 		m.scr = scrActions
 		return nil
 	}
@@ -538,7 +540,7 @@ func (m *Model) choose(d usb.Disk, a actionItem) tea.Cmd {
 			return m.withPart(d, parts[0])
 		}
 		m.parts = parts
-		m.partList = tui.List{N: len(parts)}
+		m.partList = ui.List{N: len(parts)}
 		// Start on the first mounted one, or the largest, for browsing.
 		best := 0
 		for i, p := range parts {
@@ -633,14 +635,14 @@ func (m *Model) mountThen(d usb.Disk, p usb.Partition, after action) tea.Cmd {
 		body: []string{
 			partLine(p),
 			"",
-			"掛載到 " + tui.Heading.Render(target),
+			"掛載到 " + ui.Heading.Render(target),
 		},
 	}
 	if o := usb.MountOptions(p.FSType, m.user); strings.Contains(o, "uid=") {
-		c.body = append(c.body, tui.Faint.Render("檔案會屬於 "+m.user.Name+"，中文檔名用 UTF-8 顯示"))
+		c.body = append(c.body, ui.Faint.Render("檔案會屬於 "+m.user.Name+"，中文檔名用 UTF-8 顯示"))
 	}
 	if p.FSType == "iso9660" {
-		c.body = append(c.body, tui.Faint.Render("ISO 映像只能讀，不能寫入"))
+		c.body = append(c.body, ui.Faint.Render("ISO 映像只能讀，不能寫入"))
 	}
 	// Mounting is harmless: skip the confirmation step.
 	m.conf = c
@@ -721,7 +723,7 @@ func (m *Model) keyFormat(k tea.KeyMsg) tea.Cmd {
 // formMissing lists the packages the chosen format needs and lacks.
 func (m *Model) formMissing() []string {
 	fs := usb.Filesystems[m.fsIdx]
-	if sys.Have(fs.Mkfs) {
+	if deps.Have(fs.Mkfs) {
 		return nil
 	}
 	return []string{fs.Package}
@@ -742,13 +744,13 @@ func (m *Model) submitFormat() tea.Cmd {
 			m.formErr = err.Error()
 			return nil
 		}
-		body := append([]string{tui.Bad.Render("這支碟上的所有資料都會被清除，無法復原。"), ""}, diskSummary(d)...)
+		body := append([]string{ui.Bad.Render("這支碟上的所有資料都會被清除，無法復原。"), ""}, diskSummary(d)...)
 		body = append(body, contentsPreview(d)...)
-		body = append(body, "", "清除後："+tui.Heading.Render(fs.Name)+"，名稱「"+opts.Label+"」")
+		body = append(body, "", "清除後："+ui.Heading.Render(fs.Name)+"，名稱「"+opts.Label+"」")
 		if opts.Zero {
-			body = append(body, tui.Warning.Render("整支寫零：約需 "+estimate(d.Size, 25)+"，視碟子速度而定"))
+			body = append(body, ui.Warning.Render("整支寫零：約需 "+estimate(d.Size, 25)+"，視碟子速度而定"))
 		} else {
-			body = append(body, tui.Faint.Render("沒有整支寫零：資料用救援軟體仍有機會救回。要送人或丟掉請選寫零"))
+			body = append(body, ui.Faint.Render("沒有整支寫零：資料用救援軟體仍有機會救回。要送人或丟掉請選寫零"))
 		}
 		return m.confirmPlan(confirm{title: "清除並格式化 " + d.Path, steps: steps, danger: true, body: body})
 	}
@@ -839,7 +841,7 @@ func (m *Model) keyInput(k tea.KeyMsg) tea.Cmd {
 			m.inputErr = err.Error()
 			return nil
 		}
-		body := append([]string{tui.Bad.Render("這支碟上的所有資料都會被映像檔覆蓋，無法復原。"), ""}, diskSummary(d)...)
+		body := append([]string{ui.Bad.Render("這支碟上的所有資料都會被映像檔覆蓋，無法復原。"), ""}, diskSummary(d)...)
 		body = append(body, contentsPreview(d)...)
 		body = append(body, "", "寫入："+filepath.Base(v))
 		return m.confirmPlan(confirm{title: "寫入映像檔到 " + d.Path, steps: steps, danger: true, body: body})
@@ -873,14 +875,14 @@ func (m *Model) windowsConfirm(j *winJob) tea.Cmd {
 
 func windowsBody(j *winJob) []string {
 	i := j.info
-	body := []string{tui.Bad.Render("這支碟上的所有資料都會被清除，無法復原。"), ""}
+	body := []string{ui.Bad.Render("這支碟上的所有資料都會被清除，無法復原。"), ""}
 	body = append(body, diskSummary(j.disk)...)
 	body = append(body, contentsPreview(j.disk)...)
 	body = append(body, "",
 		"映像檔　"+preview.Clean(filepath.Base(j.iso)),
 		"內容　　"+i.Product()+fmt.Sprintf("，%d 個檔案，%s", i.Files, usb.HumanSize(i.Total)))
 	if len(i.Editions) > 0 {
-		body = append(body, "版本　　"+strings.Join(trimCommon(i.Editions), "、")+tui.Faint.Render("（安裝時再選）"))
+		body = append(body, "版本　　"+strings.Join(trimCommon(i.Editions), "、")+ui.Faint.Render("（安裝時再選）"))
 	}
 	body = append(body, "做法　　GPT＋FAT32（名稱 "+i.USBLabel()+"），UEFI 電腦與 Mac 都能開機；複製檔案，不是整個寫入")
 	if i.NeedsSplit() {
@@ -888,17 +890,17 @@ func windowsBody(j *winJob) []string {
 	}
 	body = append(body, "")
 	if j.unattend {
-		body = append(body, tui.Good.Render("［✓］")+" 寫入 autounattend.xml（同 Rufus 的選項）　"+tui.Faint.Render("tab 關閉 · ctrl+o 看完整內容"),
-			"　　・跳過 TPM 2.0、安全開機、CPU、記憶體檢查"+tui.Faint.Render("　LabConfig\\Bypass{TPM,SecureBoot,CPU,RAM}Check=1"),
-			"　　・允許本機帳戶，不需 Microsoft 帳戶與網路"+tui.Faint.Render("　OOBE\\BypassNRO=1"),
-			"　　・不自動啟用 BitLocker 裝置加密"+tui.Faint.Render("　BitLocker\\PreventDeviceEncryption=1"),
-			tui.Faint.Render("　　不選版本、不填金鑰、不動硬碟、不建帳號：這些安裝時自己選。"))
+		body = append(body, ui.Good.Render("［✓］")+" 寫入 autounattend.xml（同 Rufus 的選項）　"+ui.Faint.Render("tab 關閉 · ctrl+o 看完整內容"),
+			"　　・跳過 TPM 2.0、安全開機、CPU、記憶體檢查"+ui.Faint.Render("　LabConfig\\Bypass{TPM,SecureBoot,CPU,RAM}Check=1"),
+			"　　・允許本機帳戶，不需 Microsoft 帳戶與網路"+ui.Faint.Render("　OOBE\\BypassNRO=1"),
+			"　　・不自動啟用 BitLocker 裝置加密"+ui.Faint.Render("　BitLocker\\PreventDeviceEncryption=1"),
+			ui.Faint.Render("　　不選版本、不填金鑰、不動硬碟、不建帳號：這些安裝時自己選。"))
 	} else {
-		body = append(body, "［　］ 寫入 autounattend.xml　"+tui.Faint.Render("tab 開啟（舊電腦裝 Windows 11 需要它跳過 TPM／CPU 檢查）"))
+		body = append(body, "［　］ 寫入 autounattend.xml　"+ui.Faint.Render("tab 開啟（舊電腦裝 Windows 11 需要它跳過 TPM／CPU 檢查）"))
 	}
 	body = append(body, "",
-		tui.Faint.Render("開機：Mac 開機時按住 Option，選「EFI Boot」。"),
-		tui.Faint.Render("新版（白色）安裝畫面若仍擋下硬體檢查，改選「舊版安裝程式（Previous version of Setup）」。"))
+		ui.Faint.Render("開機：Mac 開機時按住 Option，選「EFI Boot」。"),
+		ui.Faint.Render("新版（白色）安裝畫面若仍擋下硬體檢查，改選「舊版安裝程式（Previous version of Setup）」。"))
 	return body
 }
 
@@ -938,8 +940,8 @@ func (m *Model) healthConfirm(d usb.Disk) tea.Cmd {
 		return nil
 	}
 	body = append(body, "", "按 enter 從頭到尾讀一遍整支碟（不會改動資料），約需 "+estimate(d.Size, 30)+"。",
-		tui.Faint.Render("讀到壞掉的區域會停下並標出位置；壞區附近可能要等數十秒逾時。"),
-		tui.Faint.Render("讀取測試驗不出假容量；懷疑是山寨碟請回上一頁按 t 做真實容量測試。"))
+		ui.Faint.Render("讀到壞掉的區域會停下並標出位置；壞區附近可能要等數十秒逾時。"),
+		ui.Faint.Render("讀取測試驗不出假容量；懷疑是山寨碟請回上一頁按 t 做真實容量測試。"))
 	return m.confirmPlan(confirm{title: "健康檢查 " + d.Path, steps: steps, after: actHealth, body: body})
 }
 
@@ -953,9 +955,9 @@ func (m *Model) capacityConfirm(d usb.Disk) tea.Cmd {
 		"檢查這支碟是不是「假容量」：有些山寨碟只有 8 GB 的記憶體，卻對電腦謊報成 64 GB，",
 		"寫超過真實容量的資料會無聲無息地壞掉，讀取測試驗不出來。",
 		"",
-		"會在整支碟的各個位置寫入測試資料再讀回。被寫到的區塊會先備份、測完放回去，"+tui.Good.Render("正常情況下資料不會不見")+"；",
-		tui.Warning.Render("但測試中途拔掉或斷電，那些區塊就還不回去，碟上的資料可能損壞。")+"重要資料請先按 b 備份。",
-		tui.Faint.Render("通常要幾分鐘，慢的碟可能到 15 分鐘以上。"))
+		"會在整支碟的各個位置寫入測試資料再讀回。被寫到的區塊會先備份、測完放回去，"+ui.Good.Render("正常情況下資料不會不見")+"；",
+		ui.Warning.Render("但測試中途拔掉或斷電，那些區塊就還不回去，碟上的資料可能損壞。")+"重要資料請先按 b 備份。",
+		ui.Faint.Render("通常要幾分鐘，慢的碟可能到 15 分鐘以上。"))
 	return m.confirmPlan(confirm{title: "真實容量測試 " + d.Path, steps: steps, after: actCapacity, body: body, danger: true})
 }
 
@@ -967,14 +969,14 @@ func (m *Model) backupConfirm(p usb.Partition, src string) tea.Cmd {
 		partLine(p),
 		"",
 		"從 " + src,
-		"複製到 " + tui.Heading.Render(dst),
+		"複製到 " + ui.Heading.Render(dst),
 		"",
-		tui.Faint.Render("會略過 Mac 留下的 ._*、.Spotlight-V100、.Trashes；讀不到的檔案會列出來，不會中斷。"),
+		ui.Faint.Render("會略過 Mac 留下的 ._*、.Spotlight-V100、.Trashes；讀不到的檔案會列出來，不會中斷。"),
 	}
 	if free, ok := freeSpace(m.home); ok && p.Usage && p.FSUsed > free {
-		body = append(body, tui.Bad.Render("家目錄只剩 "+usb.HumanSize(free)+"，放不下 "+usb.HumanSize(p.FSUsed)))
+		body = append(body, ui.Bad.Render("家目錄只剩 "+usb.HumanSize(free)+"，放不下 "+usb.HumanSize(p.FSUsed)))
 	} else if ok {
-		body = append(body, tui.Faint.Render("家目錄可用 "+usb.HumanSize(free)))
+		body = append(body, ui.Faint.Render("家目錄可用 "+usb.HumanSize(free)))
 	}
 	m.conf = confirm{title: "備份 " + p.Path, body: body, backup: &backupJob{src: src, dst: dst}}
 	m.conf.typed = textinput.New()
@@ -1017,7 +1019,7 @@ func (m *Model) keyConfirm(k tea.KeyMsg) tea.Cmd {
 		return nil
 	case "ctrl+o":
 		if j := m.conf.win; j != nil {
-			m.pager = previewui.Text("autounattend.xml", "將寫入隨身碟根目錄的 autounattend.xml",
+			m.pager = view.Text("autounattend.xml", "將寫入隨身碟根目錄的 autounattend.xml",
 				winiso.Unattend(j.info.Arch, winiso.DefaultUnattend), m.w, m.h)
 		}
 		return nil
@@ -1086,11 +1088,11 @@ func (m *Model) installPkgs(pkgs []string, then installThen) tea.Cmd {
 		m.setFlash("[dry-run] sudo apt-get install -y "+strings.Join(pkgs, " "), false)
 		return nil
 	}
-	if !sys.CanInstall() {
+	if !deps.CanInstall() {
 		m.setFlash("這台沒有 apt-get，請用系統的套件管理員安裝："+strings.Join(pkgs, " "), true)
 		return nil
 	}
-	return tea.ExecProcess(sys.InstallCmd(pkgs), func(err error) tea.Msg { return installMsg{err: err, then: then} })
+	return tea.ExecProcess(deps.InstallCmd(tui.App, pkgs), func(err error) tea.Msg { return installMsg{err: err, then: then} })
 }
 
 // proceed asks for the sudo password when needed, then runs the plan.
