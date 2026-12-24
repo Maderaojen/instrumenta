@@ -13,4 +13,4 @@
 - 不放沒有人看著也要跑的東西（排程、常駐服務、CI）。這類放 host-config 或 tessera-fleet，需要時可以呼叫 instrumenta 的套件，或提供自己的指令。
 - 每個工具都要能用 `--dry-run` 預覽需要 root 的操作，而且操作要先產生步驟清單，再交給畫面執行。
 - 名稱：拉丁文「工具」，與 tessera、fabrica 同一系列。
-- 之後由 host-config 的 `bootstrap` 安裝，跟它安裝 tessera-fleet 一樣。在那之前，用 `./install.sh` 安裝。
+- 維護者的主機由部署工具（rollout）照 `platform.json` 安裝與更新，和其他專案一樣；`./install.sh` 給其他人在自己的電腦上用。見 README「兩種安裝方式」。
